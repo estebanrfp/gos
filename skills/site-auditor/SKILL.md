@@ -31,5 +31,4 @@ JSON report with sections:
 ## Notes
 
 - Uses `fetch()` — does NOT execute JavaScript. HTTP 403/429 from JS-protected sites (Vercel, Cloudflare) is expected and does NOT mean Googlebot is blocked
-- For indexation data, combine with `gsc-analytics` skill
 - Always verify claims with `web_search site:domain.com` before reporting zero indexation

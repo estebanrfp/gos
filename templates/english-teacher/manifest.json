@@ -25,14 +25,6 @@
   ],
   "services": [
     {
-      "name": "Apple Notes",
-      "ask": "¿Quieres que el profesor mantenga un cuaderno de errores frecuentes? Activa la skill apple-notes."
-    },
-    {
-      "name": "Apple Reminders",
-      "ask": "¿Quieres recordatorios diarios de práctica? Activa la skill apple-reminders."
-    },
-    {
       "name": "Google Calendar",
       "ask": "¿Quieres bloques de estudio agendados? Conecta Google Calendar desde el config."
     }

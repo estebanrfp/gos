@@ -28,16 +28,8 @@
   ],
   "services": [
     {
-      "name": "Apple Notes",
-      "ask": "¿Quieres que el asesor mantenga un cuaderno de gastos deducibles, criterios y dudas? Activa la skill apple-notes."
-    },
-    {
       "name": "Apple Calendar",
       "ask": "¿Quieres que el asesor te recuerde plazos fiscales clave? Conecta el calendario."
-    },
-    {
-      "name": "Apple Reminders",
-      "ask": "¿Quieres recordatorios para presentaciones de modelos trimestrales? Activa apple-reminders."
     }
   ],
   "businessHours": null,

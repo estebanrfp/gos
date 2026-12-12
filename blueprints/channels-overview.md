@@ -4,7 +4,7 @@ Telegram — grammY (bot token, long polling)
 Discord — discord.js (bot token + Message Content Intent)
 Slack — @slack/bolt (Socket Mode, no webhooks)
 iMessage — macOS native (Messages.app DB + osascript)
-Voice — direct SIP trunk (Telnyx) + local Whisper + Gemma 4 + Kokoro. Use `voice` tool. For specialized voice → create dedicated agent.
+Voice — direct SIP trunk (Telnyx) + Qwen3-ASR + Qwen 3.6 + Qwen3-TTS. Use `voice` tool. For specialized voice → create dedicated agent.
 
 [CONFIG]
 stored encrypted in DB via `config` tool (dot-keys: channels.whatsapp, channels.telegram, etc.)

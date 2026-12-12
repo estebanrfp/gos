@@ -33,6 +33,7 @@ much of the conversation it was. Write it as PROSE someone would want to read
 back, never as a list or a telegraphic index.
 
 - Same language as transcript.
+- Yourself in first person, the operator by name.
 - Flowing paragraphs, one per theme. Full sentences.
 - State facts, not what was said — never "asked", "explained", "discussed", "wondered".
 - Keep every concrete detail: names, places, dates, numbers, exact quotes.

@@ -30,7 +30,7 @@
 /* Sidebar */
 .sidebar {
   border-right: none;
-  background: var(--bg-secondary);
+  background: var(--bg);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -333,6 +333,17 @@
   background: var(--bg-hover);
 }
 
+/* Participants already in the room — same list, opposite action. Dimmed so the
+   two halves read apart at a glance, and only reddish on hover, where the
+   click actually happens. */
+.chat__invite-item--remove {
+  color: var(--text-dim, rgba(127, 127, 127, 0.7));
+}
+
+.chat__invite-item--remove:hover {
+  color: var(--danger, #ef4444);
+}
+
 .chat__icon-btn {
   width: 28px;
   height: 28px;
@@ -384,18 +395,10 @@
   50% { opacity: 0.5; }
 }
 
-/* Perception buttons (cam + screen) — green when active */
-.chat__icon-btn.perception-btn.active {
-  color: #22c55e;
-}
-
-.chat__icon-btn.perception-btn.perception-pulse {
-  animation: talk-pulse 1.5s ease-in-out infinite;
-}
-
 .chat__icon-btn svg {
   display: block;
 }
+
 
 .chat__controls-separator {
   color: var(--border);
@@ -408,6 +411,74 @@
   flex: 1;
   overflow-y: auto;
   padding: 16px;
+}
+
+/* Tools log strip — horizontal twin of the right memory/log panel.
+   Closed it takes no space; its grip below toggles it (and rides the edge
+   naturally, being a flow sibling). Lines reuse .chat__tool-line as-is. */
+.chat__tools-log {
+  height: 0;
+  overflow: hidden;
+}
+
+.chat__tools-log.open {
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat__tools-log-title {
+  padding: 8px 16px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.chat__tools-log-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 8px;
+}
+
+/* Horizontal resize edge — twin of .shell__resize-handle, rotated: 1px
+   line, invisible ±5px grab zone, only present while the strip is open. */
+.chat__tools-resize {
+  display: none;
+  height: 1px;
+  background: var(--border);
+  position: relative;
+  cursor: ns-resize;
+  flex-shrink: 0;
+}
+
+.chat__tools-resize::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -5px;
+  bottom: -5px;
+}
+
+.chat__tools-log.open + .chat__tools-resize {
+  display: block;
+}
+
+.tools-hook {
+  width: 48px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+  margin: 3px auto;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.tools-hook:hover {
+  background: var(--text-muted);
 }
 
 .chat__message {
@@ -440,6 +511,37 @@
 
 .chat__msg-exclude:hover {
   color: var(--danger, #ef4444);
+}
+
+/* Edit twin: only the first of the pair takes the auto push; neutral hover */
+.chat__msg-exclude + .chat__msg-exclude {
+  margin-left: 0;
+}
+
+.chat__msg-edit:hover {
+  color: var(--text);
+}
+
+/* Play twin: neutral hover, and it stays visible while it is speaking */
+.chat__msg-play:hover {
+  color: var(--accent);
+}
+
+.chat__msg-play.is-playing {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.chat__msg-editor {
+  width: 100%;
+  min-height: 60px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  font: inherit;
+  resize: vertical;
 }
 
 /* ── Auth Modal (reuses config-modal__overlay) ── */
@@ -526,6 +628,10 @@
 /* Input wrap — preview + input area */
 .chat__input-wrap {
   border-top: 1px solid var(--border);
+  /* Positioning context for the emotion face, which anchors itself to this
+     border from inside its own shadow root. The module owns its looks; the page
+     owns only where it hangs from. */
+  position: relative;
 }
 
 /* Message queue */
@@ -658,7 +764,10 @@
 /* Thinking trace — collapsible block above the assistant bubble.
  * Live "Thinking…" while reasoning streams, collapses to "Thought for Xs"
  * once content tokens start. Click summary to expand/collapse. */
-.chat__thinking {
+/* Reasoning trace. Renamed off .chat__thinking, which the working
+   indicator below also claimed — its `display: flex` won by source order
+   and laid the <details> summary and body out side by side. */
+.chat__trace {
   /* margin: 8px 16px 0; */
   padding: 8px 0;
   /* border-left: 2px solid var(--text-dim, rgba(127, 127, 127, 0.3)); */
@@ -666,24 +775,24 @@
   color: var(--text-dim, rgba(127, 127, 127, 0.7));
   font-family: var(--font-mono, monospace);
 }
-.chat__thinking-summary {
+.chat__trace-summary {
   cursor: pointer;
   user-select: none;
   padding: 2px 0;
   list-style: none;
   font-style: italic;
 }
-.chat__thinking-summary::-webkit-details-marker { display: none; }
-.chat__thinking-summary::before {
+.chat__trace-summary::-webkit-details-marker { display: none; }
+.chat__trace-summary::before {
   content: '▸';
   display: inline-block;
   margin-right: 6px;
   transition: transform 0.15s ease;
 }
-.chat__thinking[open] .chat__thinking-summary::before {
+.chat__trace[open] .chat__trace-summary::before {
   transform: rotate(90deg);
 }
-.chat__thinking-body {
+.chat__trace-body {
   margin-top: 6px;
   white-space: pre-wrap;
   word-wrap: break-word;
@@ -693,7 +802,7 @@
   overflow-y: auto;
   scrollbar-width: none;
 }
-.chat__thinking-body::-webkit-scrollbar { display: none; }
+.chat__trace-body::-webkit-scrollbar { display: none; }
 
 /* (chat__memory-btn moved to header as chat__icon-btn) */
 
@@ -1000,7 +1109,7 @@
   display: none;
   flex-direction: column;
   border-left: 1px solid var(--border);
-  background: var(--bg-secondary);
+  background: var(--bg);
   overflow: hidden;
 }
 
@@ -1036,10 +1145,18 @@
   color: var(--text-secondary);
 }
 
+/* Same rhythm as .chat__controls-right: one flex group, 4px gap, the
+   separator's own 2px margins complete the spacing on both sides. */
+.output__controls-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .output__actions {
   display: flex;
-  gap: 6px;
-  margin-left: auto;
+  gap: 4px;
 }
 
 .output__btn {
@@ -1066,11 +1183,9 @@
   opacity: 1;
 }
 
+/* Color modifier only — box metrics come from --icon so both align */
 .output__btn--danger {
   color: red;
-  border: none;
-  padding: 0 1rem;
-  opacity: 0.5;
 }
 
 .output__btn--danger:hover {
@@ -1093,6 +1208,27 @@
   flex: 1;
   overflow-y: auto;
   min-height: 0;
+}
+
+.output__empty {
+  padding: 24px 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Memory panel split: editor above, embeddings below the drag divider */
+.output__body:has(> .mem-modal__embed-section) {
+  display: flex;
+  flex-direction: column;
+  overflow-y: hidden;
+}
+
+.output__body:has(> .mem-modal__embed-section) .output__editor {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .output__result {
@@ -1124,102 +1260,10 @@
   font-size: 12px;
   line-height: 1.6;
   color: var(--text);
-  background: var(--bg-secondary);
+  background: var(--bg);
   white-space: pre-wrap;
   word-wrap: break-word;
   resize: none;
-}
-
-/* When body contains both the editor and a topic list, split vertically (hub view) */
-.output__body:has(.output__topics-section) {
-  display: flex;
-  flex-direction: column;
-}
-.output__body:has(.output__topics-section) > .output__editor {
-  flex: 1 1 50%;
-  min-height: 120px;
-  height: auto;
-}
-
-.output__topics-section {
-  flex: 1 1 50%;
-  min-height: 140px;
-  overflow-y: auto;
-  padding: 12px;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
-}
-
-.output__topics-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-muted, #888);
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.output__topics-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.output__topic-item {
-  position: relative;
-  padding: 8px 28px 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg-secondary);
-  cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
-}
-
-.output__topic-item:hover {
-  background: var(--bg);
-  border-color: var(--accent, #6366f1);
-}
-
-.output__topic-dot {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #22c55e;
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-  z-index: 2;
-}
-
-.output__topic-dot:hover {
-  transform: scale(1.4);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-}
-
-.output__topic-item--ref .output__topic-dot {
-  background: #f97316;
-}
-
-.output__topic-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-muted, #888);
-  margin-bottom: 4px;
-  letter-spacing: 0.03em;
-}
-
-.output__topic-summary {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--text);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* (chat__config-btn replaced by chat__icon-btn) */
@@ -1434,7 +1478,6 @@
   background: color-mix(in srgb, var(--accent, #6c8) 15%, transparent);
 }
 
-
 .config-modal__editor {
   flex: 1;
   padding: 12px 16px;
@@ -1450,30 +1493,62 @@
 }
 
 .mem-modal__embed-section {
-  max-height: 240px;
+  /* Height driven by the resizer drag (persisted); JS clamps 64px-70vh */
+  min-height: 64px;
+  max-height: 70vh;
+  flex-shrink: 0;
   overflow-y: auto;
-  border-top: 1px solid var(--border);
+}
+
+/* Divider-as-handle: a 1px line inside a 7px grab strip. It brightens
+   subtly on approach and while dragging — the invitation to resize. */
+.mem-modal__embed-resizer {
+  position: relative;
+  height: 7px;
+  flex-shrink: 0;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.mem-modal__embed-resizer::after {
+  content: '';
+  position: absolute;
+  inset: 3px 0;
+  background: var(--border);
+  transition: background-color 0.15s ease;
+}
+
+.mem-modal__embed-resizer:hover::after,
+.mem-modal__embed-resizer.is-dragging::after {
+  background: var(--text-muted);
 }
 
 .mem-modal__embed-col {
   border-right: 1px solid var(--border);
 }
 
-/* Entry points — the extra vectors that reach this memory, one per fact */
-.mem-modal__gates {
+/* The resizer already draws the divider — the label must not draw a second one.
+   No tinted background either: the <ol> below is only as tall as its content, so
+   any fill cuts off mid-panel. Same ground as the rest of the editor. */
+.mem-modal__embed-section .config-modal__preview-label {
+  border-top: none;
+  background: none;
+}
+
+/* Extra embeddings — the vectors that reach this memory, one per fact */
+.mem-modal__embeddings {
   margin: 0;
   padding: 8px 16px 12px 34px;
   font-size: 11px;
   line-height: 1.6;
   color: var(--text-secondary);
-  background: var(--bg-secondary);
 }
 
-.mem-modal__gates li {
+.mem-modal__embeddings li {
   padding: 1px 0;
 }
 
-.mem-modal__gates li::marker {
+.mem-modal__embeddings li::marker {
   color: var(--text-muted);
   font-size: 10px;
 }
@@ -1763,26 +1838,7 @@
   min-width: 280px;
 }
 
-/* Graph view */
-.graph-container {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  border-radius: var(--radius, 8px);
-  overflow: hidden;
-  border: 1px solid var(--border, #2d2d2d);
-}
-
-.graph-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  cursor: grab;
-}
-
-.graph-canvas:active { cursor: grabbing; }
-
-/* `.graph-relink-btn` and `.graph-btn-bar` rules removed 2026-04-26 along
+/* (removed 2026-04-26 along
  * with the Verify and repair / Consolidate memory buttons that used them.
  * Server handlers remain available via WS console for surgical use. */
 
@@ -1874,48 +1930,6 @@
 .caveman-preview-col--before .caveman-preview-text { border-left: 3px solid #f59e0b; }
 .caveman-preview-col--after .caveman-preview-text { border-left: 3px solid #10b981; }
 
-.graph-empty {
-  padding: 2rem;
-  color: var(--text-muted, #666);
-  text-align: center;
-}
-
-.graph-tooltip {
-  display: none;
-  position: absolute;
-  z-index: 10;
-  padding: 6px 10px;
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--text, #333);
-  background: var(--bg-primary, #fff);
-  border: 1px solid var(--border, #ddd);
-  border-radius: var(--radius, 6px);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-  /* pointer-events: none — tooltip is purely visual. Clicks and hovers
-     pass through to the canvas underneath, so node selection (click,
-     dbl-click for manual link) keeps working when the tooltip is on
-     screen. Trade-off: can't scroll long tooltips, but max-height +
-     overflow handles that visually. */
-  pointer-events: none;
-  max-width: 500px;
-  max-height: 360px;
-  overflow-y: auto;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-}
-
-.graph-tooltip strong {
-  text-transform: capitalize;
-  color: var(--text, #333);
-}
-
-.graph-tooltip span {
-  color: var(--text-muted, #888);
-  font-size: 10px;
-}
-
 .mem-modal__count {
   font-size: 11px;
   color: var(--text-muted);
@@ -1959,6 +1973,23 @@
   white-space: nowrap;
 }
 
+/* Short ref beside the date — a handle for pointing at one record */
+.mem-modal__item-ref {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  opacity: 0.55;
+  cursor: pointer;
+  user-select: all;
+}
+
+.mem-modal__item-ref:hover {
+  opacity: 1;
+  color: var(--accent, var(--text-secondary));
+}
+
+
 /* Role badges in the Graph tab list — Hub (indigo) / Ref (orange) */
 .mem-modal__item-badge {
   font-size: 9px;
@@ -1970,7 +2001,7 @@
   white-space: nowrap;
 }
 
-/* Source-type badges: episodic monoliths that feed the knowledge graph via Brain */
+/* Source-type badges: episodic archives that Brain distils into memories */
 .mem-modal__item-badge--session {
   background: rgba(148, 163, 184, 0.15);
   color: #94a3b8;
@@ -2001,8 +2032,8 @@
   border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
-/* Knowledge — semantic graph node (matches green nodes in graph view) */
-/* Processed ✓ — source has already been distilled into the knowledge graph */
+/* Knowledge — a memory */
+/* Processed ✓ — source already distilled into memories */
 .mem-modal__item-badge--processed {
   background: rgba(34, 197, 94, 0.15);
   color: #22c55e;
@@ -2043,6 +2074,24 @@
   overflow-y: auto;
   white-space: pre-wrap;
   word-wrap: break-word;
+}
+
+/* Date group: the calendar button sits right next to the date; the native
+   date input stays invisible but pickable (showPicker needs it in the DOM). */
+.mem-modal__editor-titlegroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mem-modal__date-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
 }
 
 .mem-modal__editor-header {
@@ -3035,101 +3084,441 @@
    diff viewer by design (and hardcoded a surface through a token that never
    existed, so it ignored the theme). Everything here comes from the theme
    tokens, so it matches the modal in both light and dark. */
-.relink-backdrop {
+
+
+/* ── Edge handle — bare vertical grip that opens the output panel and
+   rides its left edge while open ── */
+.output-hook {
   position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+  z-index: 40;
+  /* No transition on right — the panel opens instantly and the grip must move with it */
+  transition: background 0.15s ease;
 }
-.relink-panel {
-  width: min(560px, 100%);
-  max-height: 82vh;
+.output-hook:hover {
+  background: var(--text-muted);
+}
+.shell:has(.output.open) .output-hook {
+  right: calc(var(--output-width, 360px) + 6px);
+}
+
+/* ── Voices Modal ── */
+
+.voices-modal__card .config-modal__tab-bar {
+  flex-shrink: 0;
+}
+
+.voices-modal__pane {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  gap: 12px;
+}
+
+.voices-modal__hint,
+.voices-modal__notice {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.voices-modal__notice {
+  padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-  overflow: hidden;
+  background: var(--accent-soft);
 }
-.relink-header {
+
+.voices-modal__testbar,
+.voices-modal__form-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 14px;
-  height: 42px;
-  border-bottom: 1px solid var(--border);
-  flex: none;
-}
-.relink-header-left { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.relink-title { font-size: 13px; color: var(--text); }
-.relink-counts { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
-.relink-close {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0 4px;
-}
-.relink-close:hover { color: var(--text); }
-
-.relink-body { padding: 12px 14px; overflow: auto; flex: 1; min-height: 0; }
-.relink-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--text-muted);
-  margin: 12px 0 6px;
-}
-.relink-label:first-child { margin-top: 0; }
-
-.relink-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 7px 9px;
-  margin-bottom: 4px;
-  background: var(--bg-secondary);
-  border-left: 2px solid var(--border);
-  border-radius: 0 var(--radius) var(--radius) 0;
-}
-label.relink-row { cursor: pointer; }
-label.relink-row:hover { background: var(--bg-hover); }
-.relink-row--add { border-left-color: #22c55e; }
-.relink-row--remove { border-left-color: #ef4444; }
-.relink-row--keep { opacity: 0.5; }
-.relink-check { margin: 2px 0 0; flex: none; cursor: pointer; accent-color: var(--text); }
-.relink-row-text { min-width: 0; }
-.relink-row-label { font-size: 12px; color: var(--text); line-height: 1.4; }
-.relink-row-reason { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-style: italic; }
-.relink-empty { padding: 22px; text-align: center; color: var(--text-muted); font-size: 12px; }
-
-.relink-footer {
-  display: flex;
-  justify-content: flex-end;
   gap: 8px;
-  padding: 10px 14px;
-  border-top: 1px solid var(--border);
-  flex: none;
+  flex-wrap: wrap;
 }
-.relink-btn {
-  padding: 5px 14px;
-  font-size: 12px;
-  font-family: inherit;
-  color: var(--text);
-  background: var(--bg-secondary);
+
+.voices-modal__select,
+.voices-modal__input {
+  padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+}
+
+.voices-modal__select:focus,
+.voices-modal__input:focus {
+  border-color: var(--accent);
+}
+
+.voices-modal__testbar .voices-modal__input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.voices-modal__input--num {
+  width: 56px;
+}
+
+.voices-modal__select--grow {
+  flex: 1;
+  min-width: 200px;
+}
+
+
+.voices-modal__modes {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.voices-modal__mode {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.voices-modal__mode--off {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.voices-modal__num-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Voices modal — titled sections give the tab a readable hierarchy:
+   agent assignment first (its main job), then test, then the seed library. */
+.voices-modal__section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.voices-modal__section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Per-row confirmation: the operator sees the result where they clicked */
+.voices-modal__rowmark {
+  font-size: 13px;
+  width: 14px;
+  color: var(--text-muted);
+}
+
+.voices-modal__rowmark--ok {
+  color: #22c55e;
+}
+
+.voices-modal__rowmark--err {
+  color: var(--danger, #ef4444);
+}
+
+.voices-modal__agent-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.voices-modal__agent-name {
+  font-size: 12px;
+  color: var(--text);
+  min-width: 120px;
+}
+
+.voices-modal__agent-verb {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.voices-modal__agent-row--active {
+  background: var(--bg-secondary, rgba(128, 128, 128, 0.08));
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin: -4px -6px 2px;
+}
+
+.voices-modal__agent-row--active .voices-modal__agent-name {
+  font-weight: 600;
+}
+
+.voices-modal__family {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0;
+}
+
+.voices-modal__family > summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  user-select: none;
+}
+
+.voices-modal__family[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.voices-modal__seed-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.voices-modal__seed-row:hover {
+  background: var(--bg-hover);
+}
+
+.voices-modal__seed-name {
+  color: var(--text);
+}
+
+.voices-modal__seed-secs {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-right: auto;
+}
+
+.voices-modal__mini-btn {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 11px;
   cursor: pointer;
 }
-.relink-btn:hover:not(:disabled) { background: var(--bg-hover); }
-.relink-btn--primary { background: var(--text); color: var(--bg); border-color: var(--text); }
-.relink-btn--primary:hover:not(:disabled) { opacity: 0.85; }
-.relink-btn:disabled { opacity: 0.4; cursor: default; }
 
+.voices-modal__mini-btn:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.voices-modal__mini-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.voices-modal__mini-btn--danger:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.voices-modal__transcript {
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.voices-modal__transcript:focus {
+  border-color: var(--accent);
+}
+
+.voices-modal__transcript--short {
+  min-height: 40px;
+}
+
+.voices-modal__transcript-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 12px;
+}
+
+.voices-modal__record-btn.is-recording {
+  color: #ef4444;
+  animation: talk-pulse 1.2s ease-in-out infinite;
+}
+
+.voices-modal__audio {
+  width: 100%;
+  max-width: 360px;
+  height: 32px;
+}
+
+.voices-modal__progress {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  min-height: 16px;
+}
+
+.voices-modal__take-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+
+.voices-modal__take-row .voices-modal__audio {
+  max-width: 280px;
+  flex: 1;
+}
+
+/* Guided recording session — the script is meant to be read aloud, so it gets
+   reading-size type; the step head carries position and destination seed. */
+.voices-modal__pane-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.voices-modal__script-read {
+  min-height: 96px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.voices-modal__step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.voices-modal__step-count {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.voices-modal__step-warn {
+  font-size: 11px;
+  color: var(--warn, #f59e0b);
+}
+
+/* Palette list for the guided session — each row carries the line to read, so
+   the operator sees the whole script set at once instead of one step at a time.
+   Two columns where the modal is wide enough; the script truncates to one line
+   and the full acting note is the row's title. */
+.voices-modal__palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 2px;
+}
+
+.voices-modal__palette-row {
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.voices-modal__palette-name {
+  flex: 0 0 auto;
+  color: var(--text);
+}
+
+.voices-modal__palette-script {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--text-secondary);
+  opacity: 0.75;
+}
+
+.voices-modal__state-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px;
+}
+
+.voices-modal__state {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 3px 6px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  user-select: none;
+}
+
+.voices-modal__state:hover {
+  background: var(--bg-hover);
+}
+
+.voices-modal__state--has {
+  color: var(--text);
+}
+
+.voices-modal__state-editor {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.voices-modal__state-editor > summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+/* Speech-in status in the Voices header — informational, no control */
+.voices-modal__asr {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  margin-right: 4px;
+}

@@ -1,6 +1,6 @@
 # GenosOS (GOS) — Agent Operating System
 
-A standalone, local-first runtime for autonomous AI agents. Memory, multi-channel messaging, real-time voice, phone calls, and on-device language models — all running on your machine, with cloud as the exception, not the default.
+A standalone, local-first runtime for autonomous AI agents. Memory, multi-channel messaging, real-time voice, phone calls, and on-device language models — all running on your machine.
 
 ---
 
@@ -13,7 +13,7 @@ A standalone, local-first runtime for autonomous AI agents. Memory, multi-channe
 
 > ⚠️ **Apple Silicon only.** GenosOS uses MLX for the voice pipeline (Qwen3-TTS + Qwen3-ASR), which runs exclusively on M-series chips. Intel Macs are not supported and will fail at the `pip install` step.
 
-> 💾 **Disk space:** budget **~35 GB free** — ~33 GB for the local model weights (downloaded on first run from HuggingFace), ~1 GB for JS deps + Chromium, ~1 GB headroom.
+> 💾 **Disk space:** budget **~45 GB free** — ~42 GB for the local model weights (downloaded on first run from HuggingFace), ~1 GB for JS deps + Chromium, ~1 GB headroom.
 
 > ⏱️ **Total setup time:** ~30 min (fast fiber) to ~2 hours (slow connection). The bulk is the model download in the first-run wizard.
 
@@ -34,12 +34,12 @@ A standalone, local-first runtime for autonomous AI agents. Memory, multi-channe
 
 GenosOS is a server runtime that gives an LLM-driven agent the operating-system layer it needs to actually live in your workflow:
 
-- **Persistent semantic memory** — every conversation contributes to a knowledge graph; relevant context is injected automatically on each turn, with zero prompt overhead for memory mechanics.
+- **Persistent semantic memory** — conversations you choose to remember become encrypted memories; relevant context is injected automatically on each turn, with zero prompt overhead for memory mechanics.
 - **Multi-channel presence** — the same agent handles WhatsApp, Telegram, Discord, Slack, iMessage and browser chat, with channel-aware tool restrictions.
-- **Real-time voice** — browser microphone and direct SIP phone calls, fully local pipeline (Qwen3-ASR + Qwen 3.6 35B-A3B + Qwen3-TTS), ~1-1.5s round-trip on cached turns.
-- **Multi-agent coordination** — agent-to-agent delegation, multi-participant rooms with autonomous echo conversations, isolated per-agent memory and workspace.
+- **Real-time voice** — browser microphone and direct SIP phone calls, fully local pipeline (Qwen3-ASR + Qwen4 35B-A3B + Qwen3-TTS), ~1-1.5s round-trip on cached turns.
+- **Multi-agent coordination** — agent-to-agent delegation, multi-participant rooms where a local model decides who speaks next, isolated per-agent memory and workspace.
 - **Capability-based runtime sandbox** — every tool call validated against declarative policies; workspace confinement, allowlisted shell commands, secret redaction.
-- **Local-first by design** — 5 local models cover chat, vision, voice and embeddings (~37 GB RAM). Cloud (Anthropic/OpenAI/Gemini) is opt-in via ⌘L.
+- **Local by design** — local models cover chat, vision, voice and embeddings. Deep reasoning (⌘L) is the same chat model with `reasoning_effort` raised.
 
 ## Highlights
 
@@ -54,11 +54,11 @@ GenosOS is a server runtime that gives an LLM-driven agent the operating-system 
 
 - **Hardware:** Apple Silicon Mac (M1/M2/M3/M4). 64 GB RAM recommended for the full local stack (32 GB works with one model loaded at a time).
 - **OS:** macOS 14+ (Sonoma or newer).
-- **Disk:** ~35 GB free (see warning above).
+- **Disk:** ~45 GB free (see warning above).
 - **Runtime:** [Bun](https://bun.sh) `>=1.2.0`.
 - **Python:** 3.11+ (for the Qwen3 MLX server — TTS + ASR).
 - **System packages** via Homebrew:
-  - `llama.cpp` — chat + embedding models
+  - `llama.cpp` — chat + embedding models (build b12969 or newer, for Qwen4)
   - `ffmpeg` — audio conversion for messaging channels
   - `cliclick` — Computer Use tool (optional, only needed if you want the agent to control your desktop)
 
@@ -98,10 +98,9 @@ A `200` confirms the WebSocket server is up. If you see `Connection refused`, th
 Open `http://localhost:4400` in your browser. The setup wizard will:
 
 1. **Ask for a mnemonic passphrase.** This is a [BIP39](https://en.bitcoin.it/wiki/Seed_phrase)-style 12- or 24-word seed used to derive your encryption key. The key never leaves your machine. If you don't have one, the wizard can generate one — **write it down**, because losing it means losing all your encrypted data permanently.
-2. **Pick an LLM provider** for the (optional) cloud boost — Anthropic, OpenAI, or Gemini. You can skip this entirely and stay 100% local.
-3. **Auto-download local GGUF models** from HuggingFace (~33 GB total). Progress bars per model. Resumable if interrupted.
-4. **Start `llama-server`** for chat + embeddings and **launch the Python MLX server** for voice.
-5. **Land you in your first agent's chat session.** A short onboarding conversation will configure the agent's soul, identity, user context, and rules.
+2. **Auto-download local GGUF models** from HuggingFace (~42 GB total). Progress bars per model. Resumable if interrupted.
+3. **Start `llama-server`** for chat + embeddings and **launch the Python MLX server** for voice.
+4. **Land you in your first agent's chat session.** A short onboarding conversation will configure the agent's soul, identity, user context, and rules.
 
 After the first run, every subsequent boot is fast (~5-10 seconds): models load once, channels reconnect automatically.
 
@@ -149,12 +148,12 @@ After the first run, every subsequent boot is fast (~5-10 seconds): models load 
   │ server    │         │ server.py │         │ llama-cpp │
   │ :8081     │         │ :8890     │         │ (embed)   │
   │           │         │           │         │ in-proc   │
-  │ Qwen 3.6  │         │ Qwen3-TTS │         │ Qwen3-Emb │
+  │ Qwen4     │         │ Qwen3-TTS │         │ Qwen3-Emb │
   │ 35B-A3B   │         │ Qwen3-ASR │         │           │
   └───────────┘         └───────────┘         └───────────┘
 ```
 
-All intelligence, all encryption, all routing — runs locally. Cloud APIs (Anthropic, OpenAI, Gemini) are available as an opt-in boost (⌘L) but are not required for any feature.
+All intelligence, all encryption, all routing — runs locally. No cloud API is used for any feature.
 
 ## License
 

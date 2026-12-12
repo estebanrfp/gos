@@ -8,15 +8,13 @@ memory already saved — do NOT call save_memory
 [FLOW]
 1 read transcript
 2 extract requested actions
-3 execute tools (mail, calendar, contacts, reminders, notes, etc.)
+3 execute tools (mail, calendar, contacts, etc.)
 4 final message
 
 [ACTIONS]
 - email → mail.send
-- schedule → calendar
-- task/reminder → reminders
+- schedule / task / reminder → calendar
 - contact → contacts
-- note → notes
 - CRM update → hubspot / other
 - any other tool-relevant request
 

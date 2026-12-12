@@ -16,6 +16,7 @@
   --radius-sm: 3px;
   --radius-md: 6px;
   --radius-full: 9999px;
+  --emo-tag-size: 0.8em;
 }
 
 :root[data-theme="light"] {
@@ -367,4 +368,13 @@
   color: var(--text-muted);
   font-size: 0.75rem;
   font-style: italic;
+}
+
+/* [EMO:x] tags — kept in the text for the voice, hidden while reading;
+   the header's tag button (show-emo on <html>) brings them back, dimmed */
+.emo-tag { display: none; }
+.show-emo .emo-tag {
+  display: inline;
+  color: var(--text-muted);
+  font-size: var(--emo-tag-size);
 }

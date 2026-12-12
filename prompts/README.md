@@ -28,6 +28,7 @@ All prompts are optimized for minimal token usage while preserving full function
 |------|---------|---------|
 | `compact-context.md` | Context compaction (auto + manual button) | Rolls pending messages into ONE session summary for the [Context] block and voice turns. Never a memory |
 | `compact-structured.md` | `brainSession` (Brain button + post-call) | One-pass JSON extraction: `summary` + verbatim `artifacts`. The explicit act of remembering |
+| `extract-save.md` | `extractAndSave` (voice turns, after Laya decides to save) | Operator's last message → `{contents[], private}` JSON, stored through the save_memory path |
 | `compact-label.md` | Every memory write path | Compact headline (40–80 chars) for graph labels and edge annotations. Polarity-preserving |
 
 ## Memory — knowledge graph
@@ -55,7 +56,7 @@ All prompts are optimized for minimal token usage while preserving full function
 | File | Used by | Purpose |
 |------|---------|---------|
 | `agent-to-agent.md` | A2A delegation | Context for inter-agent communication |
-| `room-mode.md` | Multiagent rooms | Behavior rules for group conversations |
+| `room-mode.md` | Multiagent rooms | Behavior rules for group conversations; its `[REVIEW]` / `[ADD]` blocks go in the input of a review or add turn only |
 
 ## Template Variables
 
@@ -68,6 +69,7 @@ Some prompts use `{{VARIABLE}}` placeholders replaced at runtime:
 | `{{SOURCE_NAME}}`, `{{SOURCE_ID}}` | `agent-to-agent.md` | Sender agent name and ID |
 | `{{TARGET_NAME}}`, `{{TARGET_ID}}` | `agent-to-agent.md` | Receiver agent name and ID |
 | `{{PARTICIPANT_NAME}}` | `room-mode.md` | Agent name in the room |
+| `{{SPEAKER}}` | `room-mode.md` `[REVIEW]` | Who gave the answer being reviewed |
 
 Prompts with `{placeholder}` (single braces) are filled by `String.replace` at the call site: `{text}`, `{current_text}`, `{neighbor_text}`, `{text_a}`, `{text_b}`.
 

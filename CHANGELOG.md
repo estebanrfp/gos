@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-12-12
+
+- Chat runs on Qwen4-35B-A3B; deep reasoning (⌘L) is the same model with `reasoning_effort: high`. Needs llama.cpp b12969+ and ~42 GB of model downloads.
+- Fully local: every feature runs on the machine, with no cloud provider to configure.
+- Rooms: the operator is one more participant and can stop the room at any time.
+- Memory keeps one record per conversation with one search vector per fact; you choose which conversations to remember.
+- Voice: replies carry the emotion they are spoken in, and a ▶ plays any message in the agent's voice.
+- Outbound actions (messages, mail, calls, browsing) wait for your approval.
+- A leaner tool catalog, about a fifth fewer tokens a turn: notes, reminders, skills, git, google_auth and curate_session give way to calendar, cron and config.
+
 ## 0.1.3 — 2026-05-12
 
 README overhaul. Same bundle, better install experience.

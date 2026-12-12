@@ -15,7 +15,7 @@ flow:
 1 HTTP/WS server starts
 2 browser auth (WebAuthn/mnemonic)
 3 SQLite init (per-account)
-4 local models load (chat + embed + STT + whisper)
+local models load (chat + vision + embed + TTS/ASR)
 5 channels auto-boot (if enabled)
 6 SIP register (if configured)
 

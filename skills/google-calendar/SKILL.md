@@ -139,5 +139,5 @@ node {baseDir}/scripts/freebusy.mjs --calendar "other@gmail.com"
 - The service account must be shared on the target calendar with "Make changes to events" permission.
 - All scripts authenticate automatically via `auth.mjs`.
 - Times in RFC3339 format (e.g. `2026-03-10T09:00:00`) or date-only for all-day events (`2026-03-10`).
-- If you already have `GOOGLE_SERVICE_ACCOUNT_JSON` configured for gsc-analytics, the same key works — just share the calendar.
+- If you already have a `GOOGLE_SERVICE_ACCOUNT_JSON` configured, the same key works — just share the calendar.
 - **Calendar ID vs display name:** The `--calendar` flag requires the full calendar ID (e.g. `abc123...@group.calendar.google.com`), not the display name. Run `calendars.mjs` first to discover IDs.

@@ -1,10 +1,12 @@
 /* GenosOS — Design tokens + reset */
 
 :root {
-  /* Dark theme (default) */
-  --bg: #12141a;
-  --bg-secondary: #1a1d25;
-  --bg-hover: #22252e;
+  /* Dark theme (default) — one surface for every section: chat, sidebar and
+     panels share --bg. --bg-secondary is the elevated tone (cards, code
+     blocks, active tabs), --bg-hover the interactive one. */
+  --bg: #1a1d25;
+  --bg-secondary: #22252e;
+  --bg-hover: #2a2e38;
   --text: #e4e4e7;
   --text-secondary: #a1a1aa;
   --text-muted: #71717a;
@@ -68,11 +70,24 @@ textarea {
   resize: none;
 }
 
+/* Scrollbars are position indicators, not controls — nobody drags them, the
+   wheel does the work. So: a 1px line in --border, the same weight as every
+   divider in the UI, revealed when the pointer enters the scrollable area
+   (at rest it would double up with the panel's own border). */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 1px;
+  height: 1px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
+  background: transparent;
+  transition: background 0.2s ease;
+}
+
+:hover::-webkit-scrollbar-thumb {
   background: var(--border);
-  border-radius: 3px;
 }

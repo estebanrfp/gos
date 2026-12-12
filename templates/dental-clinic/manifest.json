@@ -29,14 +29,6 @@
     {
       "name": "Google Calendar",
       "ask": "¿Usas Google Calendar para la agenda de la clínica? Conéctalo desde el config para que el agente pueda crear, mover y consultar citas. Recomienda separar calendarios por gabinete o profesional si hay varios."
-    },
-    {
-      "name": "Apple Reminders",
-      "ask": "¿Quieres recordatorios automáticos para pacientes que necesitan seguimiento (limpieza anual, revisión post-tratamiento, ajustes de ortodoncia)? Activa la skill apple-reminders."
-    },
-    {
-      "name": "Apple Notes",
-      "ask": "¿Quieres que el agente mantenga protocolos clínicos (pre-anestesia, post-extracción, post-implante) consultables? Activa la skill apple-notes."
     }
   ],
   "businessHours": "Lun-Vie 9:00-14:00 y 16:00-20:30, Sáb 10:00-14:00",
